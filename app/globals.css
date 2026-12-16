@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+/* Eminent Queen's Attire — Luxury Cream, Ivory, Powder Pink & Soft Champagne Gold Theme */
+:root {
+  --cream: #FAF6F0;
+  --ivory: #FDFBF7;
+  --marble: #F3ECE2;
+  --powder-pink: #F5D7DC;
+  --bokeh-pink: #E8B8C3;
+  --champagne: #C8A45D;
+  --champagne-light: #E4CB96;
+  --champagne-deep: #967438;
+  --ink: #261E1B;
+  --ink-muted: #6E625C;
+  --border-luxury: rgba(200, 164, 93, 0.28);
+  --shadow-ambient: 0 18px 48px rgba(150, 116, 56, 0.08);
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--cream);
+  color: var(--ink);
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.intro-lock {
+  overflow: hidden;
+}
+
+.font-serif-luxury {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-display-royal {
+  font-family: "Cinzel", "Cormorant Garamond", serif;
+}
+
+/* Cream Marble subtle texture + Warm Ambient Lighting */
+.marble-surface {
+  background-color: var(--ivory);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(245, 215, 220, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(228, 203, 150, 0.24) 0%, transparent 42%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.72) 0%, rgba(243, 236, 226, 0.55) 48%, rgba(253, 251, 247, 0.85) 100%);
+}
+
+.bokeh-pink-glow {
+  background-color: #FAF2F1;
+  background-image:
+    radial-gradient(circle at 15% 25%, rgba(232, 184, 195, 0.45) 0%, transparent 38%),
+    radial-gradient(circle at 85% 30%, rgba(245, 215, 220, 0.55) 0%, transparent 42%),
+    radial-gradient(circle at 50% 80%, rgba(228, 203, 150, 0.25) 0%, transparent 45%);
+}
+
+.champagne-gradient-text {
+  background: linear-gradient(120deg, #967438 0%, #C8A45D 35%, #E7D09E 52%, #9E7B3D 82%, #C8A45D 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.champagne-btn {
+  background: linear-gradient(135deg, #C8A45D 0%, #DFC28C 50%, #B89149 100%);
+  color: #241A13;
+  box-shadow: 0 10px 28px rgba(184, 145, 73, 0.28);
+  transition: transform 0.25s var(--ease-luxury), box-shadow 0.25s var(--ease-luxury);
+}
+
+.champagne-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px rgba(184, 145, 73, 0.36);
+}
+
+/* Special Bridal Dark Mode Spotlight (Scoped strictly to Bridal Spotlight Section) */
+.bridal-spotlight-bg {
+  background-color: #130E11;
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(200, 164, 93, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 20% 70%, rgba(232, 184, 195, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(200, 164, 93, 0.12) 0%, transparent 45%);
+}
+
+/* Marquee animation */
+@keyframes luxury-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-luxury-marquee {
+  display: flex;
+  width: max-content;
+  animation: luxury-marquee 42s linear infinite;
+}
+
+.animate-luxury-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 164, 93, 0.45);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 116, 56, 0.7);
+}
+
+/* ---------- EMINENT QUEEN HANGER RAIL / RACK SHOWCASE ---------- */
+.eq-rail-stage {
+  position: relative;
+  min-height: 520px;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(200, 164, 93, 0.32);
+  background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #FAF6F0 58%, #F4ECE2 100%);
+  box-shadow: 0 24px 60px rgba(120, 90, 42, 0.08);
+}
+
+.eq-rod {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 32px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #F6E6BF 0%, #C8A45D 48%, #8F6D2E 100%);
+  box-shadow: 0 4px 10px rgba(143, 109, 46, 0.25);
+  z-index: 4;
+}
+
+.eq-rod::before,
+.eq-rod::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 14px;
+  height: 21px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #E8D19E, #9C7838);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+}
+.eq-rod::before { left: -4px; }
+.eq-rod::after { right: -4px; }
+
+.eq-hangers-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 20px 6% 36px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  transition: filter 0.45s var(--ease-luxury), opacity 0.45s var(--ease-luxury);
+}
+.eq-hangers-track::-webkit-scrollbar {
+  display: none;
+}
+
+.eq-hangers-track.blurred .eq-hanger-item {
+  filter: blur(5px);
+  opacity: 0.32;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+.eq-hanger-item {
+  flex: 0 0 184px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transform-origin: 50% 14px;
+  transition: transform 0.45s var(--ease-luxury), filter 0.45s var(--ease-luxury), opacity 0.45s var(--ease-luxury);
+}
+
+.eq-hanger-item:hover {
+  transform: rotate(-2.5deg) translateY(3px) scale(1.03);
+  z-index: 6;
+}
+
+.eq-hanger-item:nth-child(even):hover {
+  transform: rotate(2.5deg) translateY(3px) scale(1.03);
+}
+
+@keyframes eqRackPop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.eq-rack-spotlight {
+  animation: eqRackPop 0.45s var(--ease-luxury) both;
+}
+
+@media (max-width: 640px) {
+  .eq-rail-stage {
+    min-height: 430px;
+    border-radius: 20px;
+  }
+  .eq-hanger-item {
+    flex: 0 0 154px;
+  }
+}
