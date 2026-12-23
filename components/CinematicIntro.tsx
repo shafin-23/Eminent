@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { PHOTO_SLOTS } from "@/lib/photos";
+import { buildExtrudedLogoGroup, loadAndExtrudeLogo } from "@/lib/logo3d";
 
 export const INTRO_DONE_EVENT = "eq:intro-done";
 
@@ -17,18 +18,7 @@ function createFallbackLogoCanvas(): HTMLCanvasElement {
   if (!ctx) return canvas;
 
   ctx.clearRect(0, 0, 768, 768);
-  const cx = 384;
-  const cy = 370;
 
-  // Soft golden aura behind logo
-  const aura = ctx.createRadialGradient(cx, cy, 30, cx, cy, 290);
-  aura.addColorStop(0, "rgba(223,194,140,0.34)");
-  aura.addColorStop(0.55, "rgba(245,215,220,0.18)");
-  aura.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = aura;
-  ctx.fillRect(0, 0, 768, 768);
-
-  // Ornate script 'E' with champagne gold & rose gradient matching the reference video
   const goldGrad = ctx.createLinearGradient(220, 120, 560, 610);
   goldGrad.addColorStop(0, "#F5E2B8");
   goldGrad.addColorStop(0.4, "#C8A45D");
@@ -43,7 +33,6 @@ function createFallbackLogoCanvas(): HTMLCanvasElement {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // Outer gold metallic stroke
   ctx.strokeStyle = goldGrad;
   ctx.lineWidth = 34;
   ctx.beginPath();
@@ -54,7 +43,6 @@ function createFallbackLogoCanvas(): HTMLCanvasElement {
   ctx.bezierCurveTo(275, 680, 465, 675, 540, 545);
   ctx.stroke();
 
-  // Inner rose-pink ribbon stroke
   ctx.strokeStyle = roseGrad;
   ctx.lineWidth = 18;
   ctx.beginPath();
@@ -65,52 +53,12 @@ function createFallbackLogoCanvas(): HTMLCanvasElement {
   ctx.bezierCurveTo(282, 668, 458, 662, 534, 542);
   ctx.stroke();
 
-  // Hanging pearl & jewel strands
-  const drops = [
-    { x: 268, y1: 235, y2: 335, color: "#D66589" },
-    { x: 304, y1: 215, y2: 358, color: "#C8A45D" },
-    { x: 340, y1: 222, y2: 325, color: "#D66589" },
-  ];
-  drops.forEach((d) => {
-    ctx.strokeStyle = "#C8A45D";
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(d.x, d.y1);
-    ctx.lineTo(d.x, d.y2);
-    ctx.stroke();
-
-    ctx.fillStyle = d.color;
-    ctx.beginPath();
-    ctx.arc(d.x, d.y2 + 9, 9, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // Floral bouquet at bottom-left curve
-  const flowers = [
-    { x: 255, y: 552, r: 30, fill: "#EBA6BA" },
-    { x: 305, y: 582, r: 24, fill: "#B34269" },
-    { x: 222, y: 588, r: 20, fill: "#FDF6EE" },
-  ];
-  flowers.forEach((f) => {
-    ctx.fillStyle = f.fill;
-    ctx.strokeStyle = "#C8A45D";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#DFC28C";
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, 7, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
   return canvas;
 }
 
 /**
  * Renders the repeating circular brand title strip wrapped around a 3D cylinder
- * below the rotating logo during the cinematic opening sequence.
+ * below the rotating 3D extruded logo during the cinematic opening sequence.
  */
 function createRingTextCanvas(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
@@ -138,8 +86,8 @@ function createRingTextCanvas(): HTMLCanvasElement {
 }
 
 /**
- * Full-screen Three.js cinematic intro displaying the 3D rotating brand logo,
- * champagne metallic lighting, circular brand ring, and smooth settle transition into the header.
+ * Full-screen Three.js cinematic intro displaying the solid 3D metallic-gold extruded brand logo,
+ * champagne spotlighting, circular rotating brand ring, and smooth settle transition into the header.
  */
 export default function CinematicIntro() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -162,7 +110,7 @@ export default function CinematicIntro() {
     document.body.classList.add("intro-lock");
     const isMobile = window.innerWidth < 768;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const duration = reducedMotion ? 1200 : isMobile ? 3400 : 4600;
+    const duration = reducedMotion ? 1200 : isMobile ? 3500 : 4800;
 
     const autoTimer = setTimeout(() => finishIntro(), duration);
 
@@ -183,7 +131,7 @@ export default function CinematicIntro() {
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-      camera.position.set(0, 0.25, 6.2);
+      camera.position.set(0, 0.2, 6.4);
 
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile, powerPreference: "high-performance" });
       renderer.setSize(width, height);
@@ -192,98 +140,63 @@ export default function CinematicIntro() {
       renderer.toneMappingExposure = 1.15;
       container.appendChild(renderer.domElement);
 
-      // Warm ambient + champagne spotlighting
-      const ambient = new THREE.AmbientLight(0xfff5e9, 1.8);
-      scene.add(ambient);
+      // Warm ambient + champagne metallic spotlighting for crisp 3D gold edges
+      scene.add(new THREE.AmbientLight(0xfff5e9, 1.8));
 
-      const keyLight = new THREE.SpotLight(0xffe6b8, 3.2, 18, Math.PI / 4, 0.5);
+      const keyLight = new THREE.SpotLight(0xffe6b8, 3.6, 18, Math.PI / 4, 0.5);
       keyLight.position.set(2.8, 3.6, 5.2);
       scene.add(keyLight);
 
-      const rimLight = new THREE.PointLight(0xf5c8d4, 2.2, 14);
+      const rimLight = new THREE.PointLight(0xf5c8d4, 2.4, 14);
       rimLight.position.set(-3.2, -1.0, 3.5);
       scene.add(rimLight);
 
-      const shineLight = new THREE.PointLight(0xffe4aa, 2.8, 10);
+      const shineLight = new THREE.PointLight(0xffe4aa, 3.4, 12);
       shineLight.position.set(0, 2.5, 3);
       scene.add(shineLight);
 
-      const backLight = new THREE.PointLight(0xfff1dc, 2.6, 12);
+      const backLight = new THREE.PointLight(0xfff1dc, 2.8, 12);
       backLight.position.set(0, 1.0, -4.5);
       scene.add(backLight);
 
-      // Center 3D Logo group
+      // Center 3D Extruded Logo Sculpture group
       const logoGroup = new THREE.Group();
-      logoGroup.position.y = 0.55;
+      logoGroup.position.y = 0.42;
       scene.add(logoGroup);
 
-      const fallbackTex = new THREE.CanvasTexture(createFallbackLogoCanvas());
-      fallbackTex.colorSpace = THREE.SRGBColorSpace;
+      const extrudeOpts = {
+        baseSize: isMobile ? 2.45 : 2.85,
+        depth: 0.16,
+        slices: isMobile ? 16 : 28,
+        maxTexDim: isMobile ? 512 : 1024,
+      };
 
-      const logoMat = new THREE.MeshStandardMaterial({
-        map: fallbackTex,
-        emissive: new THREE.Color(0xffffff),
-        emissiveMap: fallbackTex,
-        emissiveIntensity: 0.45,
-        transparent: true,
-        roughness: 0.24,
-        metalness: 0.18,
-        side: THREE.DoubleSide,
+      // Instant extruded fallback while /photos/logo.png loads
+      let activeSculpture = buildExtrudedLogoGroup(createFallbackLogoCanvas(), extrudeOpts);
+      logoGroup.add(activeSculpture);
+
+      // Swap in exact extruded 3D sculpture of user's /photos/logo.png
+      loadAndExtrudeLogo(PHOTO_SLOTS.logo, extrudeOpts, (realSculpture) => {
+        logoGroup.remove(activeSculpture);
+        activeSculpture = realSculpture;
+        logoGroup.add(activeSculpture);
       });
 
-      const logoMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 2.55), logoMat);
-      logoGroup.add(logoMesh);
-
-      // Subtle metallic champagne gold backing halo ring
-      const haloGeo = new THREE.TorusGeometry(1.18, 0.016, 16, 96);
-      const haloMat = new THREE.MeshStandardMaterial({
-        color: 0xd4b16a,
-        metalness: 0.9,
-        roughness: 0.22,
-        transparent: true,
-        opacity: 0.55,
-      });
-      const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-      haloMesh.position.z = -0.06;
-      logoGroup.add(haloMesh);
-
-      // Try loading user's original /photos/logo.png
-      const loader = new THREE.TextureLoader();
-      loader.load(
-        PHOTO_SLOTS.logo,
-        (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          const img = tex.image as HTMLImageElement | undefined;
-          if (img && img.width && img.height) {
-            const aspect = img.width / img.height;
-            logoMesh.scale.set(aspect >= 1 ? 1 : aspect, aspect >= 1 ? 1 / aspect : 1, 1);
-          }
-          logoMat.map = tex;
-          logoMat.emissiveMap = tex;
-          logoMat.emissiveIntensity = 0.52;
-          logoMat.needsUpdate = true;
-        },
-        undefined,
-        () => {
-          // Keeps fallback ornate 'E' texture smoothly
-        }
-      );
-
-      // Separate 3D Circular Rotating Brand Name Ring below the logo
+      // Separate 3D Circular Rotating Brand Name Ring below the 3D logo
       const ringTex = new THREE.CanvasTexture(createRingTextCanvas());
       ringTex.colorSpace = THREE.SRGBColorSpace;
       ringTex.wrapS = THREE.RepeatWrapping;
 
-      const ringGeo = new THREE.CylinderGeometry(2.35, 2.35, 0.36, 72, 1, true);
+      const ringGeo = new THREE.CylinderGeometry(2.35, 2.35, 0.34, 72, 1, true);
       const ringMat = new THREE.MeshBasicMaterial({
         map: ringTex,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.88,
         side: THREE.DoubleSide,
         depthWrite: false,
       });
       const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-      ringMesh.position.set(0, -1.18, 0);
+      ringMesh.position.set(0, -1.32, 0);
       ringMesh.rotation.x = 0.22;
       scene.add(ringMesh);
 
@@ -309,12 +222,14 @@ export default function CinematicIntro() {
       const start = performance.now();
       const animate = (now: number) => {
         const t = (now - start) / 1000;
-        // Smooth luxury 3D rotation
-        logoGroup.rotation.y = Math.sin(t * 1.15) * 0.45 + t * 1.25;
-        logoGroup.position.y = 0.55 + Math.sin(t * 1.6) * 0.06;
-        // Orbiting shine light for champagne metallic reflection
-        shineLight.position.x = Math.cos(t * 1.9) * 3.2;
-        shineLight.position.z = 2.6 + Math.sin(t * 1.9) * 1.1;
+        // Showcase the 3D extruded metallic-gold sides smoothly during rotation
+        logoGroup.rotation.y = Math.sin(t * 1.1) * 0.55 + t * 1.35;
+        logoGroup.rotation.x = Math.sin(t * 0.9) * 0.08;
+        logoGroup.position.y = 0.42 + Math.sin(t * 1.6) * 0.05;
+
+        // Orbiting shine light for metallic champagne gold reflection across extruded edges
+        shineLight.position.x = Math.cos(t * 2.0) * 3.4;
+        shineLight.position.z = 2.6 + Math.sin(t * 2.0) * 1.2;
 
         // Separate 3D circular text rotation
         ringMesh.rotation.y = -t * 0.55;
@@ -357,7 +272,7 @@ export default function CinematicIntro() {
 
   return (
     <div
-      aria-label="Eminent Queen's Attire Cinematic Intro"
+      aria-label="Eminent Queen's Attire 3D Logo Intro"
       className={`fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-hidden transition-all duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         phase === "docking"
           ? "opacity-0 -translate-y-16 scale-75 pointer-events-none"
@@ -372,15 +287,8 @@ export default function CinematicIntro() {
       <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-[#F5D7DC]/45 blur-3xl" />
       <div className="pointer-events-none absolute bottom-10 right-1/4 h-80 w-80 rounded-full bg-[#E4CB96]/35 blur-3xl" />
 
-      {/* Three.js 3D Stage */}
+      {/* Three.js 3D Extruded Logo Stage */}
       <div ref={mountRef} className="absolute inset-0" />
-
-      {/* Tagline overlay centered cleanly like the reference video */}
-      <div className="pointer-events-none relative z-10 mt-52 text-center px-4">
-        <p className="font-serif-luxury italic text-base sm:text-lg tracking-[0.14em] text-[#5B4942]">
-          never Compromise with Quality
-        </p>
-      </div>
 
       {/* Skip Intro Button */}
       <button
